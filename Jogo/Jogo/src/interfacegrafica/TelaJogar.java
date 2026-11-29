@@ -11,13 +11,14 @@ package interfacegrafica;
 public class TelaJogar extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaJogar.class.getName());
-
+    private TelaMenu menu;
     /**
      * Creates new form TelaJogar
      */
-    public TelaJogar() {
+    public TelaJogar(TelaMenu menu) {
         initComponents();
         setLocationRelativeTo(null);
+        this.menu = menu;
     }
 
     /**
@@ -67,9 +68,7 @@ public class TelaJogar extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
                         .addGap(184, 184, 184)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, 250, Short.MAX_VALUE)))
+                        .addComponent(jButton1, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(254, 254, 254)
                         .addComponent(jComboBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -80,7 +79,10 @@ public class TelaJogar extends javax.swing.JFrame {
                         .addGap(220, 220, 220)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 159, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                            .addComponent(jLabel1, javax.swing.GroupLayout.PREFERRED_SIZE, 172, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(191, 191, 191)
+                        .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 250, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(186, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -110,18 +112,9 @@ public class TelaJogar extends javax.swing.JFrame {
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
         dispose();
-        javax.swing.JFrame jogoJanela = new javax.swing.JFrame("Jogo");
-        jogoJanela.setDefaultCloseOperation(javax.swing.JFrame.DO_NOTHING_ON_CLOSE);
-        jogoJanela.addWindowListener(new java.awt.event.WindowAdapter() {
-            @Override
-            public void windowClosing(java.awt.event.WindowEvent e) {
-                jogo.Jogo.fim = true;
-                System.exit(0);
-            }
-        });
-
-        jogoJanela.setContentPane(new JanelaJogo());
-        jogoJanela.pack();
+        menu.dispose();
+        TelaJogo jogoJanela = new TelaJogo();
+        
         jogoJanela.setResizable(false);
         jogoJanela.setLocationRelativeTo(null);
         jogoJanela.setVisible(true);
@@ -153,7 +146,7 @@ public class TelaJogar extends javax.swing.JFrame {
         //</editor-fold>
 
         /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new TelaJogar().setVisible(true));
+        java.awt.EventQueue.invokeLater(() -> new TelaJogar(null).setVisible(true));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

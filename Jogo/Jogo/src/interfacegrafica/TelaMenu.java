@@ -110,15 +110,17 @@ public class TelaMenu extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnIniciarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciarActionPerformed
-        TelaJogar novaTela = new TelaJogar();
+        //JOGAR
+        TelaJogar novaTela = new TelaJogar(this);
         novaTela.setVisible(true);
     }//GEN-LAST:event_btnIniciarActionPerformed
 
     private void btnIniciar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciar1ActionPerformed
-        // TODO add your handling code here:
+        // RANKING
     }//GEN-LAST:event_btnIniciar1ActionPerformed
 
     private void btnIniciar2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciar2ActionPerformed
+        //SAIR
         TelaSaida novaTela = new TelaSaida();
         novaTela.setVisible(true);
     }//GEN-LAST:event_btnIniciar2ActionPerformed
