@@ -60,6 +60,7 @@ public class JanelaJogo extends JPanel{
     private Sabotador inimigoS;
     
     Map <String, Bomba> bomba = new LinkedHashMap<>();
+    private final Map <String, Timer> timersBomba = new LinkedHashMap<>();
     
     ArrayList <Inimigo> inimigosArray = new ArrayList<>();
     
@@ -200,6 +201,21 @@ public class JanelaJogo extends JPanel{
             }
         });
     }
+
+    public void pararExplosao(int linha, int coluna) {
+        String senha = linha + "/" + coluna;
+        Timer t = timersBomba.get(senha);
+        System.out.println("PASSOU -> senha=" + senha + " | t=" + t + " | mapaTimers=" + timersBomba.keySet());
+        if (t != null) {
+            t.stop();
+            timersBomba.remove(senha);
+            if (bombaLinha == linha && bombaColuna == coluna) {
+                bombaLinha = -1;
+                bombaColuna = -1;
+            }
+            repaint();
+        }
+    }
     
     public void plantarBomba(){
         String senha = jogadorLinha + "/" + jogadorColuna;
@@ -213,17 +229,21 @@ public class JanelaJogo extends JPanel{
         }
         
         Bomba novaBomba = new Bomba( jogadorLinha, jogadorColuna);
+        bombaLinha = jogadorLinha;
+        bombaColuna = jogadorColuna;
         bomba.put(senha,novaBomba);
         repaint();
+        System.out.println("PLANTOU -> senha=" + senha + " | timersBomba=" + timersBomba.keySet());
         
-          //pega a distancia do inimigo em relação a bomba 
-         int distanciaBombaY = Math.abs( inimigoS.getY() - novaBomba.getLinha() );
-         int distanciaBombaX = Math.abs( inimigoS.getX() - novaBomba.getColuna() );
+        //pega a distancia do inimigo em relação a bomba 
+        int distanciaBombaY = Math.abs( inimigoS.getY() - novaBomba.getLinha() );
+        int distanciaBombaX = Math.abs( inimigoS.getX() - novaBomba.getColuna() );
          
-         //desarma a bomba 
+        //desarma a bomba 
         if ( distanciaBombaY >= 2 || distanciaBombaX >= 2 ){
 
         Timer explosão = new Timer(5000, e ->{
+            timersBomba.remove(senha);
             int l = novaBomba.getLinha(), c =  novaBomba.getColuna();  
             
             mapa[l][c] = 5;
@@ -288,8 +308,10 @@ public class JanelaJogo extends JPanel{
             bomba.remove(senha);
             
             // reinicia depois que a bomba explode
-        bombaLinha = -1;
-        bombaColuna = -1;
+            if (bombaLinha == l && bombaColuna == c) {
+                bombaLinha = -1;
+                bombaColuna = -1;
+            }
             repaint(); // Atualiza a tela imediatamente após limpar os blocos ao redor
             
             Timer fogoTimer = new Timer(1500, f ->{
@@ -307,8 +329,8 @@ public class JanelaJogo extends JPanel{
         
         });
         
-        
         explosão.setRepeats(false);
+        timersBomba.put(senha, explosão);
         explosão.start();
     }
     }
