@@ -98,6 +98,11 @@ public class JanelaJogo extends JPanel{
                     case "0" -> mapa[linha][coluna] = 0;
                     case "1" -> mapa[linha][coluna] = 1;
                     case "2" -> mapa[linha][coluna] = 2;
+                    case "3" -> { 
+                        mapa[linha][coluna] = 3; 
+                        jogadorLinha = linha;
+                        jogadorColuna = coluna;
+                    }
                     default -> throw new IllegalArgumentException( "Houve um problema na leitura do mapa" );
                 }
                 coluna++;
@@ -108,6 +113,16 @@ public class JanelaJogo extends JPanel{
             }
         }catch( FileNotFoundException erro ){
             System.out.println("Arquivo não encontrado! Caminho recebido: " + caminho);
+        }
+        //GERAR CAIXAS
+        int caixas = 20;
+        Random r = new Random();
+        while( caixas != 0 ){
+            int rlinha = r.nextInt(19) + 1, rcoluna = r.nextInt(19) + 1;
+            if( mapa[rlinha][rcoluna] == 0 ){
+                mapa[rlinha][rcoluna] = 2;
+                caixas--;
+            }
         }
     }
     
