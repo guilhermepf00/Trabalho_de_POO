@@ -3,6 +3,10 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package interfacegrafica;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import model.Principal;
 
 /**
  *
@@ -12,6 +16,49 @@ public class TelaSaida extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaSaida.class.getName());
 
+        // cria um No para salvar o jogo
+       private Principal jogador;
+       public static No inicio;
+      
+       
+       public static class No {
+        public Principal jogador;
+        public No prox;
+
+       public No(Principal jogador) {
+        this.jogador = jogador;
+    }
+    }
+       // salva o jogo com nome e vida do personagem 
+       public void salvar(String nome, int vida) {
+        if (jogador == null) {
+            return;
+    }
+
+        String nomeSave = jogador.getNome();
+        int vidaSave  = jogador.getVida();
+
+        No novo = new No(jogador);
+        novo.prox = inicio;
+        inicio = novo;
+        // chama para salvar no file
+        salvarGame();
+    }    
+       
+       // salva o jogo em um filecomo
+       public void salvarGame(){
+           try (PrintWriter writer = new PrintWriter(new FileWriter("saves.txt"))) {
+               No atual = inicio;
+               while ( atual != null ){
+               writer.println(atual.jogador.getNome() + ";" + atual.jogador.getVida());
+               atual = atual.prox;
+           }
+               } catch (IOException e) {
+            logger.severe("Erro ao salvar arquivo: " + e.getMessage());
+       }
+       }
+
+       
     /**
      * Creates new form TelaSaida
      */
@@ -38,6 +85,7 @@ public class TelaSaida extends javax.swing.JFrame {
         jButton1.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
         jButton1.setText("Salvar Jogo");
         jButton1.setFocusPainted(false);
+        jButton1.addActionListener(this::jButton1ActionPerformed);
 
         jButton2.setFont(new java.awt.Font("Segoe UI", 0, 24)); // NOI18N
         jButton2.setText("Sair sem salvar");
@@ -72,6 +120,12 @@ public class TelaSaida extends javax.swing.JFrame {
         this.dispose();
         System.exit(0); 
     }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
+       
+        salvar(jogador.getNome(), jogador.getVida());
+   
+    }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
      * @param args the command line arguments
