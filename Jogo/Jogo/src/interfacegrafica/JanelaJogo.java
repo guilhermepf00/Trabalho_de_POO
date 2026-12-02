@@ -10,6 +10,8 @@ import java.awt.Graphics2D;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import java.awt.event.ActionEvent;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -22,6 +24,7 @@ import model.Sabotador;
 import model.Principal;
 import model.Bomba;
 import java.util.Random;
+import java.util.Scanner;
 import java.util.Set;
 import static javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW;
 import model.Inimigo;
@@ -73,7 +76,7 @@ public class JanelaJogo extends JPanel{
         inimigosArray.add(1, inimigoR);
         inimigosArray.add(2, inimigoS);
         
-        gerarMapa();
+        gerarMapa(jogador.getMapa());
         
         vincular("UP", -1, 0);
         vincular("DOWN", 1, 0);
@@ -82,36 +85,29 @@ public class JanelaJogo extends JPanel{
         vincular("SPACE", 0, 0);
     }
     
-    public void gerarMapa(){
-        
-        int pilarExtra = 20;
-        Random gerador = new Random();
-        setPreferredSize (new Dimension (COLUNAS * CELULA, LINHAS * CELULA ));
-        for (int i = 0; i < LINHAS; i++){
-            for (int c = 0; c < COLUNAS; c++){
-                boolean borda = i == 0 || c == 0 || i == LINHAS -1 || c == COLUNAS -1;
-                boolean pilar = i % 2 == 0 && c % 2 == 0;
-                boolean random = gerador.nextBoolean();
-                int chance = gerador.nextInt(101);
-                int chanceBox = gerador.nextInt(101);
-                boolean canBox = i > 2 && c > 2 && chanceBox > 60;
-                if (chance > 90 && random == true && pilarExtra > 0){
-                    if (i != 0 || c != 0 || i != LINHAS -1 || c != COLUNAS -1){
-                        mapa[i][c] = (borda || pilar || random) ? 1 : 0;
-                        pilarExtra--;
-                    }
-                } else {  
-                    mapa[i][c] = (borda || pilar) ? 1 : (canBox ? 2 : 0);
+    public void gerarMapa(String caminho){
+        if( caminho == null ){
+            throw new IllegalArgumentException( "O mapa não foi encontrado: " + jogador.getMapa() );
+        }
+        int linha = 0, coluna = 0;
+        File arquivo = new File( "src/" + caminho );
+        try( Scanner scanner = new Scanner(arquivo) ){
+            while(scanner.hasNext() && linha < LINHAS ){
+                String atual = scanner.next();
+                switch( atual ){
+                    case "0" -> mapa[linha][coluna] = 0;
+                    case "1" -> mapa[linha][coluna] = 1;
+                    case "2" -> mapa[linha][coluna] = 2;
+                    default -> throw new IllegalArgumentException( "Houve um problema na leitura do mapa" );
                 }
-                if (!borda){
-                    if (i == 1 || c == 1 || i == 19 || c == 19){
-                        mapa[i][c] = 0;
-                    }
-                }
-                if (i == 1 && c == 3 || i == 3 && c == 1){
-                    mapa[i][c] = 2;
+                coluna++;
+                if( coluna == COLUNAS ){
+                    coluna = 0;
+                    linha++;
                 }
             }
+        }catch( FileNotFoundException erro ){
+            System.out.println("Arquivo não encontrado! Caminho recebido: " + caminho);
         }
     }
     

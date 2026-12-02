@@ -3,12 +3,14 @@ package model;
 public class Principal extends Personagem {
     private int quantidadeBombasSimultâneas, raioDeExplosão;
     private String nome;
+    private String mapa;
     
     public Principal ( ) {
         super( 3 );
         this.quantidadeBombasSimultâneas = 3;
         this.raioDeExplosão = 2;
         this.nome = "";
+        mapa = "Mapas/mapa1.txt";
     }
     
     public void tomarDano(){
@@ -38,5 +40,12 @@ public class Principal extends Personagem {
     public void setNome(String nome) {
         this.nome = nome;
     }
-    
+
+    public String getMapa() {
+        return mapa;
+    }
+
+    public void setMapa(String mapa) {
+        this.mapa = mapa;
+    }
  }
