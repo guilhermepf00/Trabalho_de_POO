@@ -3,7 +3,6 @@ package model;
 import java.util.Random;
 import interfacegrafica.JanelaJogo;
 import javax.swing.Timer;
-import model.Bomba;
 
 public class Sabotador extends Personagem implements Inimigo {
     private int x;
@@ -43,59 +42,33 @@ public class Sabotador extends Personagem implements Inimigo {
             int direcaoY = 0;
             
             int perseguindoBomba = 0;
-            // cordenada  do inimigo e da bomba
             int inimigoX = this.x;
             int inimigoY = this.y;
             
             int BombaY = janela.getBombaLinha();
             int BombaX = janela.getBombaColuna();
             
-            // distancia de inimigo para jogador 
             int distanciaY = Math.abs( inimigoY - BombaY );
             int distanciaX = Math.abs( inimigoX - BombaX );
+            int distanciaTotal = distanciaX + distanciaY;
             
-            if ( inimigoX == BombaX && distanciaY <= 8 && distanciaY > 0 ){
-                
-
+            if ( BombaY >= 0 && BombaX >= 0 && distanciaTotal >= 1 && distanciaTotal <= 8 ){
                 perseguindoBomba = 1;
                 
-                if ( inimigoY < BombaY ){
-                    direcaoY = 1;
-                }
-                
-                else if ( inimigoY > BombaY ){
-                    direcaoY = -1;
+                if ( distanciaX >= distanciaY && distanciaX > 0 ){
+                    direcaoX = ( inimigoX < BombaX ) ? 1 : -1;
+                } else if ( distanciaY > 0 ){
+                    direcaoY = ( inimigoY < BombaY ) ? 1 : -1;
                 }
             }
-                if ( inimigoY == BombaY && distanciaX <= 8 && distanciaX > 0 ){
-                    
-                    
-                    perseguindoBomba = 1;
-
-                  if ( inimigoX < BombaX ){
-                    direcaoX = 1;
-                }
-                
-                  else if ( inimigoX > BombaX ){
-                    direcaoX = -1;
-                }
-                    
-            }
-                if ( perseguindoBomba == 0){
             
-            if (qualC == true) { 
-                // caso queira que fique parado: direcaoX = gerador.nextInt(3) - 1;
-                direcaoX = gerador.nextBoolean() ? 1 : -1; //desative essa caso
-            }else{
-                // caso queira que fique parado: direcaoY = gerador.nextInt(3) - 1;
-                direcaoY = gerador.nextBoolean() ? 1 : -1; //desative essa caso
-            }
+            if ( perseguindoBomba == 0){
+                if (qualC == true) { 
+                    direcaoX = gerador.nextBoolean() ? 1 : -1;
+                } else {
+                    direcaoY = gerador.nextBoolean() ? 1 : -1;
                 }
-            
-            //caso ficar parado seja uma opção
-            /*if (direcaoX == 0 && direcaoY == 0){
-                break;
-            }*/
+            }
             
             novaColuna = x + (velocidade * direcaoX);
             novaLinha = y + (velocidade * direcaoY);
@@ -104,6 +77,7 @@ public class Sabotador extends Personagem implements Inimigo {
                 this.x = novaColuna;
                 this.y = novaLinha;
                 moveu = true;
+                janela.pararExplosao(this.y, this.x);
             }
         }
     }
