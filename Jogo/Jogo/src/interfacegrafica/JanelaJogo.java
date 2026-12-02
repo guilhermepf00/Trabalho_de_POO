@@ -76,7 +76,9 @@ public class JanelaJogo extends JPanel{
         inimigosArray.add(1, inimigoR);
         inimigosArray.add(2, inimigoS);
         
-        gerarMapa(jogador.getMapa());
+        int caixas = 30;
+        
+        gerarMapa(jogador.getMapa(), caixas);
         
         vincular("UP", -1, 0);
         vincular("DOWN", 1, 0);
@@ -85,7 +87,7 @@ public class JanelaJogo extends JPanel{
         vincular("SPACE", 0, 0);
     }
     
-    public void gerarMapa(String caminho){
+    public void gerarMapa(String caminho, int caixas){
         if( caminho == null ){
             throw new IllegalArgumentException( "O mapa não foi encontrado: " + jogador.getMapa() );
         }
@@ -115,7 +117,6 @@ public class JanelaJogo extends JPanel{
             System.out.println("Arquivo não encontrado! Caminho recebido: " + caminho);
         }
         //GERAR CAIXAS
-        int caixas = 20;
         Random r = new Random();
         while( caixas != 0 ){
             int rlinha = r.nextInt(19) + 1, rcoluna = r.nextInt(19) + 1;
