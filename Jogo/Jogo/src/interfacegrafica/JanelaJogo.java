@@ -121,8 +121,17 @@ public class JanelaJogo extends JPanel{
         while( caixas != 0 ){
             int rlinha = r.nextInt(19) + 1, rcoluna = r.nextInt(19) + 1;
             if( mapa[rlinha][rcoluna] == 0 ){
-                mapa[rlinha][rcoluna] = 2;
-                caixas--;
+                boolean emCima = false;
+                for( Inimigo i: inimigosArray ){
+                    if( rcoluna == i.getX() && rlinha == i.getY() ){
+                        emCima = true;
+                        break;
+                    }
+                }
+                if( emCima == false ){
+                    mapa[rlinha][rcoluna] = 2;
+                    caixas--;
+                }
             }
         }
     }
@@ -351,7 +360,7 @@ public class JanelaJogo extends JPanel{
         if (linha < 0 || linha >= LINHAS || coluna < 0 || coluna >= COLUNAS){
             return false;
         }
-        return mapa[linha][coluna] != 1;
+        return mapa[linha][coluna] != 1 && mapa[linha][coluna] != 2;
     }
     
     public void tratarDano(){
