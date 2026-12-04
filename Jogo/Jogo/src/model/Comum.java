@@ -78,5 +78,11 @@ public class Comum extends Personagem implements Inimigo {
     public void pararMovimento(){
         timerMovimento.stop();
     }
+    
+    public void retomarMovimento() {
+        if (timerMovimento != null && getVida() > 0) {
+            timerMovimento.start();
+        }
+    }
 }
 
