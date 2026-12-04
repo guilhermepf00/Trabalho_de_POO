@@ -39,6 +39,90 @@ public class JanelaJogo extends JPanel{
     private int jogadorColuna = 1;
     private int bombaLinha = -1;
     private int bombaColuna = -1;
+    private boolean pausado = false;
+    private JButton Btpause;
+    private Runnable acaoSair;
+
+    public void setAcaoSair(Runnable acaoSair) {
+        this.acaoSair = acaoSair;
+    }
+
+    public boolean isPausado() {
+        return pausado;
+    }
+
+    public void pausar() {
+        pausado = !pausado;
+        if (Btpause != null) {
+            Btpause.setText(pausado ? "Continuar" : "Pause");
+        }
+        if (pausado) {
+            if (inimigoC != null) inimigoC.pararMovimento();
+            if (inimigoR != null) inimigoR.pararMovimento();
+            if (inimigoS != null) inimigoS.pararMovimento();
+        } else {
+            if (inimigoC != null) inimigoC.retomarMovimento();
+            if (inimigoR != null) inimigoR.retomarMovimento();
+            if (inimigoS != null) inimigoS.retomarMovimento();
+        }
+
+        for (Timer t : timersBomba.values()) {
+            if (pausado) {
+                t.stop();
+            } else {
+                t.start();
+            }
+        }
+
+        repaint();
+
+        if (pausado) {
+            abrirMenuPause();
+        }
+    }
+
+    private void abrirMenuPause() {
+        java.awt.Window pai = SwingUtilities.getWindowAncestor(this);
+        JDialog dialogo = new JDialog(pai, "Pause", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
+        dialogo.setSize(300, 150);
+        dialogo.setLocationRelativeTo(this);
+        dialogo.setResizable(false);
+
+        JPanel painel = new JPanel(new java.awt.BorderLayout(10, 10));
+        painel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
+
+        JLabel mensagem = new JLabel("Jogo pausado", SwingConstants.CENTER);
+        mensagem.setFont(new Font("Arial", Font.BOLD, 16));
+        painel.add(mensagem, java.awt.BorderLayout.NORTH);
+
+        JPanel botoes = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 15, 10));
+        JButton btContinuar = new JButton("Continuar");
+        JButton btSair = new JButton("Sair e Salvar");
+
+        btContinuar.addActionListener(e -> {
+            dialogo.dispose();
+            if (pausado) {
+                pausar();
+            }
+        });
+
+        btSair.addActionListener(e -> {
+            dialogo.dispose();
+            if (pai != null) {
+                pai.dispose();
+            }
+            System.exit(0);
+        });
+
+        botoes.add(btContinuar);
+        botoes.add(btSair);
+        painel.add(botoes, java.awt.BorderLayout.CENTER);
+
+        dialogo.setContentPane(painel);
+        dialogo.setVisible(true);
+    }
+
+    
     
     public int getJogadorLinha(){
         return jogadorLinha;
@@ -190,6 +274,9 @@ public class JanelaJogo extends JPanel{
     }
     
     private void mover(int di, int dc) {
+        if (pausado) {
+            return;
+        }
         int novaLinha = jogadorLinha + di;
         int novaColuna = jogadorColuna + dc;
         if (novaLinha < 0 || novaLinha >= LINHAS || novaColuna < 0 || novaColuna >= COLUNAS) {
@@ -239,6 +326,9 @@ public class JanelaJogo extends JPanel{
     }
     
     public void plantarBomba(){
+        if (pausado) {
+            return;
+        }
         String senha = jogadorLinha + "/" + jogadorColuna;
         
         if (bomba.containsKey(senha)) {
@@ -364,6 +454,9 @@ public class JanelaJogo extends JPanel{
     }
     
     public void tratarDano(){
+        if (pausado) {
+            return;
+        }
         jogador.tomarDano();
         if( jogador.getVida() <= 0){
             System.out.println("Game over");
