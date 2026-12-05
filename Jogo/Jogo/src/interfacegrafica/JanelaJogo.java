@@ -27,6 +27,7 @@ import java.util.Random;
 import java.util.Scanner;
 import java.util.Set;
 import static javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW;
+import model.Caixas;
 import model.Inimigo;
 import model.Personagem;
 
@@ -42,6 +43,19 @@ public class JanelaJogo extends JPanel{
     private boolean pausado = false;
     private JButton Btpause;
     private Runnable acaoSair;
+    private Principal jogador = new Principal();
+    
+    private Comum inimigoC;
+    private Rastreador inimigoR;
+    private Sabotador inimigoS;
+    
+    Map <String, Bomba> bomba = new LinkedHashMap<>();
+    private final Map <String, Timer> timersBomba = new LinkedHashMap<>();
+    
+    ArrayList <Inimigo> inimigosArray = new ArrayList<>();
+    
+    Map <String, Caixas> caixasMap = new LinkedHashMap<>();
+    Map <String, Caixas> PowerUps = new LinkedHashMap<>();
 
     public void setAcaoSair(Runnable acaoSair) {
         this.acaoSair = acaoSair;
@@ -140,17 +154,6 @@ public class JanelaJogo extends JPanel{
         return bombaColuna;
     }
     
-    private Principal jogador = new Principal();
-    
-    private Comum inimigoC;
-    private Rastreador inimigoR;
-    private Sabotador inimigoS;
-    
-    Map <String, Bomba> bomba = new LinkedHashMap<>();
-    private final Map <String, Timer> timersBomba = new LinkedHashMap<>();
-    
-    ArrayList <Inimigo> inimigosArray = new ArrayList<>();
-    
     public JanelaJogo() {
         inimigoC = new Comum(1, 19, this);
         inimigoR = new Rastreador(19, 1, this);
@@ -212,9 +215,20 @@ public class JanelaJogo extends JPanel{
                         break;
                     }
                 }
-                if( emCima == false ){
+                boolean pertoJogador = 
+                        ( rlinha == jogadorLinha && rcoluna == jogadorColuna ) ||
+                        ( rlinha == jogadorLinha + 1 && rcoluna == jogadorColuna ) ||
+                        ( rlinha == jogadorLinha && rcoluna == jogadorColuna + 1 ) || 
+                        ( rlinha == jogadorLinha - 1 && rcoluna == jogadorColuna ) || 
+                        ( rlinha == jogadorLinha && rcoluna == jogadorColuna - 1 );
+                
+                if( emCima == false && pertoJogador == false ){
                     mapa[rlinha][rcoluna] = 2;
+                    Caixas novaCaixa = new Caixas( jogador );
+                    String senha = rlinha + "|" + rcoluna;
+                    caixasMap.put(senha, novaCaixa);
                     caixas--;
+                    
                 }
             }
         }
@@ -361,6 +375,10 @@ public class JanelaJogo extends JPanel{
 
             int esquerda = novaBomba.getColuna() - jogador.getRaioDeExplosão();
             for ( int j = c - 1 ; j >= esquerda; j-- ){
+                if( mapa[l][j] == 2 ){
+                    mapa[l][j] = 5;
+                    break;
+                }
                 if ( mapa[l][j] == 1 )
                     break;
                 else {
@@ -370,6 +388,10 @@ public class JanelaJogo extends JPanel{
 
             int direita = novaBomba.getColuna() + jogador.getRaioDeExplosão();
             for ( int j = c + 1 ; j <= direita; j++ ){
+                if( mapa[l][j] == 2 ){
+                    mapa[l][j] = 5;
+                    break;
+                }
                 if ( mapa[l][j] == 1 )
                     break;
                 else {
@@ -379,6 +401,10 @@ public class JanelaJogo extends JPanel{
 
             int cima = novaBomba.getLinha() - jogador.getRaioDeExplosão();
             for ( int i = l - 1 ; i >= cima; i-- ){
+                if( mapa[i][c] == 2 ){
+                    mapa[i][c] = 5;
+                    break;
+                }
                 if ( mapa[i][c] == 1 )
                     break;
                 else {
@@ -388,6 +414,10 @@ public class JanelaJogo extends JPanel{
 
             int baixo = novaBomba.getLinha() + jogador.getRaioDeExplosão();
             for ( int i = l + 1 ; i <= baixo; i++ ){
+                if( mapa[i][c] == 2 ){
+                    mapa[i][c] = 5;
+                    break;
+                }
                 if ( mapa[i][c] == 1 )
                     break;
                 else {
@@ -444,6 +474,15 @@ public class JanelaJogo extends JPanel{
         timersBomba.put(senha, explosão);
         explosão.start();
     }
+    }
+    
+    public void droparPowerUp(int x, int y){
+        String chave = x +  "|" + y;
+        Caixas powerUp = caixasMap.remove( chave );
+        if( powerUp.getPowerUp() != null && powerUp != null ){
+            PowerUps.put( chave, powerUp );
+        }//Continuar daqui
+            
     }
     
     public boolean podeAndar(int linha, int coluna) {
