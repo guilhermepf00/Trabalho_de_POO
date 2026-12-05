@@ -4,13 +4,15 @@ public class Principal extends Personagem {
     private int quantidadeBombasSimultâneas, raioDeExplosão;
     private String nome;
     private String mapa;
+    private String dificuldade;
     
     public Principal ( ) {
         super( 3 );
         this.quantidadeBombasSimultâneas = 1;
         this.raioDeExplosão = 2;
         this.nome = "";
-        mapa = "Mapas/mapa1.txt";
+        this.mapa = "Mapas/mapa1.txt";
+        this.dificuldade = "Normal";
     }
     
     public void tomarDano(){
@@ -48,4 +50,13 @@ public class Principal extends Personagem {
     public void setMapa(String mapa) {
         this.mapa = mapa;
     }
+
+    public String getDificuldade() {
+        return dificuldade;
+    }
+
+    public void setDificuldade(String dificuldade) {
+        this.dificuldade = dificuldade;
+    }
+    
  }

@@ -5,6 +5,8 @@
 package interfacegrafica;
 
 import interfacegrafica.JanelaJogo;
+import jogo.SessaoJogo;
+import model.Principal;
 
 /**
  *
@@ -14,10 +16,11 @@ public class TelaJogo extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaJogo.class.getName());
     private JanelaJogo painelJogo;
+    private Principal jogador = SessaoJogo.getInstance().getJogadorAtual();
     /**
      * Creates new form TelaJogo
      */
-    public TelaJogo() {
+    public TelaJogo( ) {
         initComponents();
         setLocationRelativeTo(null);
         getContentPane().setBackground(java.awt.Color.BLACK);

@@ -28,6 +28,7 @@ import java.util.Random;
 import java.util.Scanner;
 import java.util.Set;
 import static javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW;
+import jogo.SessaoJogo;
 import model.Caixas;
 import model.Inimigo;
 import model.Personagem;
@@ -44,7 +45,7 @@ public class JanelaJogo extends JPanel{
     private boolean pausado = false;
     private JButton Btpause;
     private Runnable acaoSair;
-    private Principal jogador = new Principal();
+    private Principal jogador = SessaoJogo.getInstance().getJogadorAtual();
     
     private Comum inimigoC;
     private Rastreador inimigoR;
@@ -155,7 +156,7 @@ public class JanelaJogo extends JPanel{
         return bombaColuna;
     }
     
-    public JanelaJogo() {
+    public JanelaJogo( ) {
         inimigoC = new Comum(1, 19, this);
         inimigoR = new Rastreador(19, 1, this);
         inimigoS = new Sabotador(19, 19, this);

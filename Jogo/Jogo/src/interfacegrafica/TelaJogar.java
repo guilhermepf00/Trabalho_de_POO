@@ -9,6 +9,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import jogo.SessaoJogo;
 import model.Principal;
 
 /**
@@ -161,9 +162,21 @@ public static TelaSaida.No getInicio() {
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        String nome = jTextField1.getText().trim();
+        if (nome.isEmpty()) {
+            nome = "Jogador";
+        }
+
+        String dificuldade = (String) jComboBox1.getSelectedItem();
+
+        Principal jogador = new Principal();
+        jogador.setNome(nome);
+        jogador.setDificuldade( dificuldade );
+        SessaoJogo.getInstance().setJogadorAtual(jogador);
+        
         dispose();
         menu.dispose();
-        TelaJogo jogoJanela = new TelaJogo();
+        TelaJogo jogoJanela = new TelaJogo( );
         
         jogoJanela.setResizable(false);
         jogoJanela.setLocationRelativeTo(null);
