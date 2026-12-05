@@ -32,6 +32,7 @@ public class Caixas implements Idestrutivel{
             case "VIDA" -> jogador.setVida( jogador.getVida() + 1);
             case "RAIO" -> jogador.setRaioDeExplosão( jogador.getRaioDeExplosão() + 1 );
             case "BS" -> jogador.setQuantidadeBombasSimultâneas( jogador.getQuantidadeBombasSimultâneas() + 1 );
+            case "SAIDA" -> throw new IllegalArgumentException("Deu pau, espera um pouco");
         }
     }
     

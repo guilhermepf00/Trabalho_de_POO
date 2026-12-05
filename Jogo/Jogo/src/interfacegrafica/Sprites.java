@@ -11,6 +11,10 @@ public class Sprites {
     public static BufferedImage spriteComum;
     public static BufferedImage spriteRastreador;
     public static BufferedImage spriteSabotador;
+    public static BufferedImage spriteVida;
+    public static BufferedImage spriteRaio;
+    public static BufferedImage spriteBS;
+    public static BufferedImage spriteSaida;
     
     public static void carregarSprites(){
         try {
@@ -18,7 +22,10 @@ public class Sprites {
             spriteComum = ImageIO.read(new File("src/Imagens/Scully.png"));
             spriteRastreador = ImageIO.read(new File("src/Imagens/Girl.png"));
             spriteSabotador = ImageIO.read(new File("src/Imagens/Devil.png"));
-            
+            spriteVida = ImageIO.read(new File("src/Imagens/VIDA.png"));
+            spriteRaio = ImageIO.read(new File("src/Imagens/RAIO.png"));
+            spriteBS = ImageIO.read(new File("src/Imagens/BS.png"));
+            spriteSaida = ImageIO.read(new File("src/Imagens/SAIDA.png"));
         } catch (IOException e) {
             e.printStackTrace();
         }

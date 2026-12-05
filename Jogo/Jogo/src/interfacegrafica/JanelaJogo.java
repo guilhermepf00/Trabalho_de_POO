@@ -7,6 +7,7 @@ import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Image;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
 import java.awt.event.ActionEvent;
@@ -225,6 +226,8 @@ public class JanelaJogo extends JPanel{
                 if( emCima == false && pertoJogador == false ){
                     mapa[rlinha][rcoluna] = 2;
                     Caixas novaCaixa = new Caixas( jogador );
+                    if( caixas == 1 )
+                        novaCaixa.setPowerUp("SAIDA");
                     String senha = rlinha + "|" + rcoluna;
                     caixasMap.put(senha, novaCaixa);
                     caixas--;
@@ -257,11 +260,26 @@ public class JanelaJogo extends JPanel{
                 int x = c * CELULA;
                 int y = i * CELULA;
                 
-                g2d.setColor(mapa[i][c] == 1 ? Color.DARK_GRAY : (mapa[i][c] == 2 ? Color.ORANGE : (mapa[i][c] == 5 ? Color.RED : new Color(210, 235, 210))));
+                g2d.setColor(mapa[i][c] == 1 ? Color.DARK_GRAY : 
+                        (mapa[i][c] == 2 ? Color.ORANGE : 
+                        (mapa[i][c] == 5 ? Color.RED : 
+                        new Color(210, 235, 210))));
                 
                 g2d.fillRect(x,y, CELULA, CELULA);
                 g2d.setColor(Color.GRAY);
                 g2d.drawRect(x, y, CELULA, CELULA);
+                    
+                Image sprColetavel;
+                switch ( mapa[i][c] ) {
+                    case 10 -> sprColetavel = Sprites.spriteVida;
+                    case 11 -> sprColetavel = Sprites.spriteRaio;
+                    case 12 -> sprColetavel = Sprites.spriteBS;
+                    case 100 -> sprColetavel = Sprites.spriteSaida;
+                    default -> sprColetavel = null;
+                }
+                if ( sprColetavel != null ) {
+                    g2d.drawImage(sprColetavel, x, y, CELULA, CELULA, this);
+                }
             }
         }
         g2d.drawImage(Sprites.spritePlayer, jogadorColuna * CELULA + 3, jogadorLinha * CELULA - 20, CELULA , CELULA + 15, this);
@@ -282,7 +300,7 @@ public class JanelaJogo extends JPanel{
         // Bomba
         g2d.setColor(Color.YELLOW);
         for( Bomba b : bomba.values() )
-        g2d.fillOval(b.getColuna() * CELULA + 3, b.getLinha() * CELULA + 3, CELULA - 6, CELULA - 6);
+            g2d.fillOval(b.getColuna() * CELULA + 3, b.getLinha() * CELULA + 3, CELULA - 6, CELULA - 6);
         
         
     }
@@ -301,8 +319,17 @@ public class JanelaJogo extends JPanel{
         }
         jogadorLinha = novaLinha;
         jogadorColuna = novaColuna;
+        
+        //Verifica se tem um powerUp no chão
+        String chave = jogadorLinha + "|" + jogadorColuna;
+        Caixas drop = PowerUps.remove(chave);
+        if( drop != null ){
+            drop.upgrade();
+            mapa[jogadorLinha][jogadorColuna] = 0;
+        }
         repaint();
         
+        //Verifica dano do inimigo no per
         for( Inimigo i : inimigosArray ){
             if( jogadorLinha == i.getY() && jogadorColuna == i.getX()){
                 tratarDano();
@@ -377,6 +404,7 @@ public class JanelaJogo extends JPanel{
             for ( int j = c - 1 ; j >= esquerda; j-- ){
                 if( mapa[l][j] == 2 ){
                     mapa[l][j] = 5;
+                    droparPowerUp( l , j );
                     break;
                 }
                 if ( mapa[l][j] == 1 )
@@ -390,6 +418,7 @@ public class JanelaJogo extends JPanel{
             for ( int j = c + 1 ; j <= direita; j++ ){
                 if( mapa[l][j] == 2 ){
                     mapa[l][j] = 5;
+                    droparPowerUp( l , j );
                     break;
                 }
                 if ( mapa[l][j] == 1 )
@@ -403,6 +432,7 @@ public class JanelaJogo extends JPanel{
             for ( int i = l - 1 ; i >= cima; i-- ){
                 if( mapa[i][c] == 2 ){
                     mapa[i][c] = 5;
+                    droparPowerUp( i , c );
                     break;
                 }
                 if ( mapa[i][c] == 1 )
@@ -416,6 +446,7 @@ public class JanelaJogo extends JPanel{
             for ( int i = l + 1 ; i <= baixo; i++ ){
                 if( mapa[i][c] == 2 ){
                     mapa[i][c] = 5;
+                    droparPowerUp( i , c );
                     break;
                 }
                 if ( mapa[i][c] == 1 )
@@ -459,7 +490,18 @@ public class JanelaJogo extends JPanel{
                 for (int i = 0; i < LINHAS; i++){
                     for (int j = 0; j < COLUNAS; j++){
                         if (mapa[i][j] == 5){
-                            mapa[i][j] = 0;
+                            String s = i + "|" + j;
+                            if( PowerUps.containsKey(s) ){
+                                mapa[i][j] = switch ( PowerUps.get(s).getPowerUp() ){
+                                    case "VIDA" -> 10;
+                                    case "RAIO" -> 11;
+                                    case "BS" -> 12;
+                                    case "SAIDA" -> 100;
+                                    default -> 0;
+                                };
+                            }else{
+                                mapa[i][j] = 0;
+                            }
                         } 
                     }
                 }
@@ -479,7 +521,7 @@ public class JanelaJogo extends JPanel{
     public void droparPowerUp(int x, int y){
         String chave = x +  "|" + y;
         Caixas powerUp = caixasMap.remove( chave );
-        if( powerUp.getPowerUp() != null && powerUp != null ){
+        if( powerUp.getPowerUp() != null ){
             PowerUps.put( chave, powerUp );
         }//Continuar daqui
             
