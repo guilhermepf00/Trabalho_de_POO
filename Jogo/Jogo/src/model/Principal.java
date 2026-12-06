@@ -1,10 +1,13 @@
 package model;
+import java.io.Serializable;
 
-public class Principal extends Personagem {
+public class Principal extends Personagem implements Serializable {
+    private static final long serialVersionUID = 1L;
     private int quantidadeBombasSimultâneas, raioDeExplosão;
     private String nome;
     private String mapa;
     private String dificuldade;
+    private int pontos;
     
     public Principal ( ) {
         super( 3 );
@@ -13,6 +16,7 @@ public class Principal extends Personagem {
         this.nome = "";
         this.mapa = "Mapas/mapa1.txt";
         this.dificuldade = "Normal";
+        this.pontos = 0;
     }
     
     public void tomarDano(){
@@ -57,6 +61,18 @@ public class Principal extends Personagem {
 
     public void setDificuldade(String dificuldade) {
         this.dificuldade = dificuldade;
+    }
+
+    public int getPontos() {
+        return pontos;
+    }
+
+    public void setPontos(int pontos) {
+        this.pontos = pontos;
+    }
+    
+    public void somarPontos(int pontos ){
+        this.pontos += pontos;
     }
     
  }

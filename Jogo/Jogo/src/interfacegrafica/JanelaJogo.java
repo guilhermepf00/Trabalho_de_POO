@@ -16,6 +16,7 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
 import javax.swing.AbstractAction;
 import javax.swing.*;
@@ -28,12 +29,14 @@ import java.util.Random;
 import java.util.Scanner;
 import java.util.Set;
 import static javax.swing.JComponent.WHEN_IN_FOCUSED_WINDOW;
+import jogo.GerenciarArquivos;
 import jogo.SessaoJogo;
 import model.Caixas;
 import model.Inimigo;
 import model.Personagem;
 
 public class JanelaJogo extends JPanel{
+    private Principal jogador = SessaoJogo.getInstance().getJogadorAtual();
     private static final int LINHAS = 21;
     private static final int COLUNAS = 21;
     private static final int CELULA = 50;
@@ -45,10 +48,7 @@ public class JanelaJogo extends JPanel{
     private boolean pausado = false;
     private JButton Btpause;
     private Runnable acaoSair;
-    private Principal jogador = SessaoJogo.getInstance().getJogadorAtual();
     
-    private Comum inimigoC;
-    private Rastreador inimigoR;
     private Sabotador inimigoS;
     
     Map <String, Bomba> bomba = new LinkedHashMap<>();
@@ -58,88 +58,12 @@ public class JanelaJogo extends JPanel{
     
     Map <String, Caixas> caixasMap = new LinkedHashMap<>();
     Map <String, Caixas> PowerUps = new LinkedHashMap<>();
-
-    public void setAcaoSair(Runnable acaoSair) {
-        this.acaoSair = acaoSair;
-    }
-
-    public boolean isPausado() {
-        return pausado;
-    }
-
-    public void pausar() {
-        pausado = !pausado;
-        if (Btpause != null) {
-            Btpause.setText(pausado ? "Continuar" : "Pause");
-        }
-        if (pausado) {
-            if (inimigoC != null) inimigoC.pararMovimento();
-            if (inimigoR != null) inimigoR.pararMovimento();
-            if (inimigoS != null) inimigoS.pararMovimento();
-        } else {
-            if (inimigoC != null) inimigoC.retomarMovimento();
-            if (inimigoR != null) inimigoR.retomarMovimento();
-            if (inimigoS != null) inimigoS.retomarMovimento();
-        }
-
-        for (Timer t : timersBomba.values()) {
-            if (pausado) {
-                t.stop();
-            } else {
-                t.start();
-            }
-        }
-
-        repaint();
-
-        if (pausado) {
-            abrirMenuPause();
-        }
-    }
-
-    private void abrirMenuPause() {
-        java.awt.Window pai = SwingUtilities.getWindowAncestor(this);
-        JDialog dialogo = new JDialog(pai, "Pause", java.awt.Dialog.ModalityType.APPLICATION_MODAL);
-        dialogo.setSize(300, 150);
-        dialogo.setLocationRelativeTo(this);
-        dialogo.setResizable(false);
-
-        JPanel painel = new JPanel(new java.awt.BorderLayout(10, 10));
-        painel.setBorder(BorderFactory.createEmptyBorder(15, 15, 15, 15));
-
-        JLabel mensagem = new JLabel("Jogo pausado", SwingConstants.CENTER);
-        mensagem.setFont(new Font("Arial", Font.BOLD, 16));
-        painel.add(mensagem, java.awt.BorderLayout.NORTH);
-
-        JPanel botoes = new JPanel(new java.awt.FlowLayout(java.awt.FlowLayout.CENTER, 15, 10));
-        JButton btContinuar = new JButton("Continuar");
-        JButton btSair = new JButton("Sair e Salvar");
-
-        btContinuar.addActionListener(e -> {
-            dialogo.dispose();
-            if (pausado) {
-                pausar();
-            }
-        });
-
-        btSair.addActionListener(e -> {
-            dialogo.dispose();
-            if (pai != null) {
-                pai.dispose();
-            }
-            System.exit(0);
-        });
-
-        botoes.add(btContinuar);
-        botoes.add(btSair);
-        painel.add(botoes, java.awt.BorderLayout.CENTER);
-
-        dialogo.setContentPane(painel);
-        dialogo.setVisible(true);
-    }
-
     
+    private boolean debug = false;
+    private int dicasRestantes = 3;
     
+    Set <String> dicasAtivas = new LinkedHashSet<>();
+        
     public int getJogadorLinha(){
         return jogadorLinha;
     }
@@ -157,14 +81,6 @@ public class JanelaJogo extends JPanel{
     }
     
     public JanelaJogo( ) {
-        inimigoC = new Comum(1, 19, this);
-        inimigoR = new Rastreador(19, 1, this);
-        inimigoS = new Sabotador(19, 19, this);
-        
-        inimigosArray.add(0, inimigoC);
-        inimigosArray.add(1, inimigoR);
-        inimigosArray.add(2, inimigoS);
-        
         int caixas = 30;
         
         gerarMapa(jogador.getMapa(), caixas);
@@ -183,6 +99,7 @@ public class JanelaJogo extends JPanel{
         int linha = 0, coluna = 0;
         File arquivo = new File( "src/" + caminho );
         try( Scanner scanner = new Scanner(arquivo) ){
+            int inimigos = 0;
             while(scanner.hasNext() && linha < LINHAS ){
                 String atual = scanner.next();
                 switch( atual ){
@@ -193,6 +110,21 @@ public class JanelaJogo extends JPanel{
                         mapa[linha][coluna] = 3; 
                         jogadorLinha = linha;
                         jogadorColuna = coluna;
+                    }
+                    case "4" -> { //Comum
+                        Inimigo novoinimigo = new Comum(linha, coluna, this);
+                        inimigosArray.add( inimigos, novoinimigo);
+                    }
+                    case "5" -> { //Rast
+                        Inimigo novoinimigo = new Rastreador(linha, coluna, this);
+                        inimigosArray.add( inimigos, novoinimigo);
+                    }
+                    case "6" -> { //Sab
+                        if( jogador.getDificuldade().equals("Normal") ){
+                            Sabotador novoinimigo = new Sabotador(linha, coluna, this);
+                            inimigosArray.add( inimigos, novoinimigo);
+                            inimigoS = novoinimigo; 
+                        }
                     }
                     default -> throw new IllegalArgumentException( "Houve um problema na leitura do mapa" );
                 }
@@ -226,7 +158,7 @@ public class JanelaJogo extends JPanel{
                 
                 if( emCima == false && pertoJogador == false ){
                     mapa[rlinha][rcoluna] = 2;
-                    Caixas novaCaixa = new Caixas( jogador );
+                    Caixas novaCaixa = new Caixas( );
                     if( caixas == 1 )
                         novaCaixa.setPowerUp("SAIDA");
                     String senha = rlinha + "|" + rcoluna;
@@ -283,6 +215,16 @@ public class JanelaJogo extends JPanel{
                 }
             }
         }
+        if (debug) {
+            for( String chave : caixasMap.keySet() ) {
+                desenharPowerUp( g2d , chave );
+            }
+        }
+        if( dicasAtivas.isEmpty() == false ){
+            for( String chave : dicasAtivas ) {
+                desenharPowerUp( g2d , chave );
+            }
+        }
         g2d.drawImage(Sprites.spritePlayer, jogadorColuna * CELULA + 3, jogadorLinha * CELULA - 20, CELULA , CELULA + 15, this);
         
         for( Inimigo i : inimigosArray ){
@@ -302,8 +244,40 @@ public class JanelaJogo extends JPanel{
         g2d.setColor(Color.YELLOW);
         for( Bomba b : bomba.values() )
             g2d.fillOval(b.getColuna() * CELULA + 3, b.getLinha() * CELULA + 3, CELULA - 6, CELULA - 6);
-        
-        
+    }
+    
+    private void desenharPowerUp(Graphics2D g2d, String chave) {
+        if (chave == null) {
+            return;
+        }
+
+        Caixas caixa = caixasMap.get(chave);
+        if (caixa == null || caixa.getPowerUp() == null) {
+            return;
+        }
+
+        String[] partes = chave.split("\\|");
+        if (partes.length != 2) {
+            return;
+        }
+
+        int linhaCaixa = Integer.parseInt(partes[0]);
+        int colunaCaixa = Integer.parseInt(partes[1]);
+
+        if (mapa[linhaCaixa][colunaCaixa] == 2) {
+            Image sprite = switch (caixa.getPowerUp()) {
+                case "VIDA" -> Sprites.spriteVida;
+                case "RAIO" -> Sprites.spriteRaio;
+                case "BS" -> Sprites.spriteBS;
+                case "SAIDA" -> Sprites.spriteSaida;
+                default -> null;
+            };
+            if (sprite != null) {
+                int x = colunaCaixa * CELULA;
+                int y = linhaCaixa * CELULA;
+                g2d.drawImage(sprite, x + 6, y + 6, CELULA - 12, CELULA - 12, this);
+            }
+        }
     }
     
     private void mover(int di, int dc) {
@@ -321,11 +295,19 @@ public class JanelaJogo extends JPanel{
         jogadorLinha = novaLinha;
         jogadorColuna = novaColuna;
         
-        //Verifica se tem um powerUp no chão
+        //PEga PowerUp
         String chave = jogadorLinha + "|" + jogadorColuna;
         Caixas drop = PowerUps.remove(chave);
         if( drop != null ){
+            if ( drop.getPowerUp().equals( "SAIDA" ) ) {
+                avançarFase();
+                return;
+            }
             drop.upgrade();
+            if( drop.getPowerUp().equals( "VIDA" ) )
+                atualizarTela();
+            if( drop.getPowerUp().equals( "BS" ) )
+                atualizarTela();  
             mapa[jogadorLinha][jogadorColuna] = 0;
         }
         repaint();
@@ -353,21 +335,20 @@ public class JanelaJogo extends JPanel{
     }
 
     public void pararExplosao(int linha, int coluna) {
-        String senha = linha + "/" + coluna;
-        Timer t = timersBomba.get(senha);
-        System.out.println("PASSOU -> senha=" + senha + " | t=" + t + " | mapaTimers=" + timersBomba.keySet());
-        if (t != null) {
-            t.stop();
-            timersBomba.remove(senha);
-            if (bombaLinha == linha && bombaColuna == coluna) {
-                bombaLinha = -1;
-                bombaColuna = -1;
+        if( inimigoS != null ){
+            String senha = linha + "/" + coluna;
+            Timer t = timersBomba.get(senha);
+            System.out.println("PASSOU -> senha=" + senha + " | t=" + t + " | mapaTimers=" + timersBomba.keySet());
+            if (t != null) {
+                t.stop();
+                timersBomba.remove(senha);
+                if (bombaLinha == linha && bombaColuna == coluna) {
+                    bombaLinha = -1;
+                    bombaColuna = -1;
+                }
+                repaint();
             }
-            repaint();
         }
-        Principal principal = new Principal();
-        int quantidade = principal.getQuantidadeBombasSimultâneas();
-      principal.setQuantidadeBombasSimultâneas( quantidade + 1);
     }
     
     public void plantarBomba(){
@@ -389,6 +370,8 @@ public class JanelaJogo extends JPanel{
         bombaColuna = jogadorColuna;
         bomba.put(senha,novaBomba);
         repaint();
+        
+        if( inimigoS != null ){
         System.out.println("PLANTOU -> senha=" + senha + " | timersBomba=" + timersBomba.keySet());
         
         //pega a distancia do inimigo em relação a bomba 
@@ -396,7 +379,8 @@ public class JanelaJogo extends JPanel{
         int distanciaBombaX = Math.abs( inimigoS.getX() - novaBomba.getColuna() );
          
         //desarma a bomba 
-        if ( distanciaBombaY >= 2 || distanciaBombaX >= 2 ){
+        if ( distanciaBombaY >= 2 || distanciaBombaX >= 2 ){}
+        }
 
         Timer explosão = new Timer(5000, e ->{
             timersBomba.remove(senha);
@@ -408,6 +392,8 @@ public class JanelaJogo extends JPanel{
             for ( int j = c - 1 ; j >= esquerda; j-- ){
                 if( mapa[l][j] == 2 ){
                     mapa[l][j] = 5;
+                    jogador.somarPontos( 20 );
+                    atualizarTela();
                     droparPowerUp( l , j );
                     break;
                 }
@@ -422,6 +408,8 @@ public class JanelaJogo extends JPanel{
             for ( int j = c + 1 ; j <= direita; j++ ){
                 if( mapa[l][j] == 2 ){
                     mapa[l][j] = 5;
+                    jogador.somarPontos( 20 );
+                    atualizarTela();
                     droparPowerUp( l , j );
                     break;
                 }
@@ -436,6 +424,8 @@ public class JanelaJogo extends JPanel{
             for ( int i = l - 1 ; i >= cima; i-- ){
                 if( mapa[i][c] == 2 ){
                     mapa[i][c] = 5;
+                    jogador.somarPontos( 20 );
+                    atualizarTela();
                     droparPowerUp( i , c );
                     break;
                 }
@@ -450,6 +440,8 @@ public class JanelaJogo extends JPanel{
             for ( int i = l + 1 ; i <= baixo; i++ ){
                 if( mapa[i][c] == 2 ){
                     mapa[i][c] = 5;
+                    jogador.somarPontos( 20 );
+                    atualizarTela();
                     droparPowerUp( i , c );
                     break;
                 }
@@ -471,6 +463,8 @@ public class JanelaJogo extends JPanel{
                     if( p.getVida() == 0){
                         inimigo.pararMovimento();
                         inimigosArray.remove(i);
+                        jogador.somarPontos( 100 );
+                        atualizarTela();
                     }
                 }
                     
@@ -488,7 +482,7 @@ public class JanelaJogo extends JPanel{
                 bombaLinha = -1;
                 bombaColuna = -1;
             }
-            repaint(); // Atualiza a tela imediatamente após limpar os blocos ao redor
+            repaint();
             
             Timer fogoTimer = new Timer(1500, f ->{
                 for (int i = 0; i < LINHAS; i++){
@@ -520,7 +514,6 @@ public class JanelaJogo extends JPanel{
         timersBomba.put(senha, explosão);
         explosão.start();
     }
-    }
     
     public void droparPowerUp(int x, int y){
         String chave = x +  "|" + y;
@@ -543,10 +536,174 @@ public class JanelaJogo extends JPanel{
             return;
         }
         jogador.tomarDano();
+        atualizarTela();
         if( jogador.getVida() <= 0){
             System.out.println("Game over");
             System.exit(0);
-        }   
+        }
+        reiniciarFaseAtual();
+    }
+    
+    public void setAcaoSair(Runnable acaoSair) {
+        this.acaoSair = acaoSair;
+    }
+
+    public boolean isPausado() {
+        return pausado;
+    }
+
+    public void pausar() {
+        pausado = !pausado;
+        if (Btpause != null) {
+            Btpause.setText(pausado ? "Continuar" : "Pause");
+        }
+        if (pausado) {
+            for( Inimigo i : inimigosArray ){
+                if ( i != null) 
+                    i.pararMovimento();
+            }
+        } else {
+            for( Inimigo i : inimigosArray ){
+                if (i != null) 
+                    i.retomarMovimento();
+            }
+        }
+
+        for (Timer t : timersBomba.values()) {
+            if (pausado) {
+                t.stop();
+            } else {
+                t.start();
+            }
+        }
+
+        repaint();
+    }
+
+    
+    public void encerrarFase() {
+        pausado = true;
+
+        for (Timer t : timersBomba.values()) {
+            if (t != null) {
+                t.stop();
+         }
+        }
+        timersBomba.clear();
+        bomba.clear();
+
+        for (Inimigo i : inimigosArray) {
+            if (i != null) {
+                i.pararMovimento();
+            }
+        }
+        inimigosArray.clear();
+    }
+    
+    public void avançarFase() {
+        encerrarFase();
+        jogador.somarPontos( 300 );
+        if ( jogador.getMapa() == null ) {
+            System.out.println("Você zerou o jogo!");
+            java.awt.Window janelaAtual = SwingUtilities.getWindowAncestor(this);
+            if (janelaAtual != null) {
+                janelaAtual.dispose();
+            }
+            return;
+        }else switch (jogador.getMapa()) {
+            case "Mapas/mapa1.txt" -> {
+                jogador.setMapa( "Mapas/mapa2.txt" );
+                jogador.setQuantidadeBombasSimultâneas( 1 );
+                jogador.setRaioDeExplosão( 2 );
+            }
+            case "Mapas/mapa2.txt" -> {
+                jogador.setMapa("Mapas/mapa3.txt");
+                jogador.setQuantidadeBombasSimultâneas( 1 );
+                jogador.setRaioDeExplosão( 2 );
+            }
+            default -> {
+                pausado = true;
+                System.out.println( jogador.getNome() + " zerou o jogo!");
+                java.awt.Window janelaAtual = SwingUtilities.getWindowAncestor(this);
+                janelaAtual.dispose();
+                GerenciarArquivos.registrarRanking( jogador );
+                TelaSair telaSair = new TelaSair();
+                telaSair.setVisible( true );
+                
+                return;
+            }
+        }
+
+        java.awt.Window janelaAtual = SwingUtilities.getWindowAncestor(this);
+
+        SwingUtilities.invokeLater(() -> {
+            TelaJogo novaTela = new TelaJogo(); // ou new TelaJogo(jogador) se receber no construtor
+            novaTela.setResizable(false);
+            novaTela.setLocationRelativeTo(null);
+            novaTela.setVisible(true);
+
+            if (janelaAtual != null) {
+                janelaAtual.dispose();
+            }
+        });
+        atualizarTela();
+    }
+    
+    public void alterarDebug(){
+        this.debug = !this.debug;
+        repaint();
+    }
+    
+    public void dica(){
+        if( dicasRestantes <= 0 )
+            return;
+        
+        dicasRestantes--;
+        dicasAtivas.clear();
+        
+        int raio = 5;
+        int linhaIni = getJogadorLinha() - raio;
+        int linhaFim = getJogadorLinha() + raio;
+        int colunaIni = getJogadorColuna() - raio;
+        int colunaFim = getJogadorColuna() + raio;
+        
+        for( int l = linhaIni; l <= linhaFim; l++ ){
+            for( int c = colunaIni; c <= colunaFim; c++ ){
+                try{
+                    if( mapa[l][c] == 2 ){
+                        String chave = l + "|" + c;
+                        Caixas caixa = caixasMap.get( chave );
+                        if( caixa.getPowerUp() != null )
+                            dicasAtivas.add( chave );
+                    }
+                } catch ( ArrayIndexOutOfBoundsException e ){
+                    continue;
+                }
+            }
+        }
+        repaint();
+    }
+    
+    private void atualizarTela(){
+        java.awt.Window janela = SwingUtilities.getWindowAncestor(this);
+        if( janela instanceof TelaJogo tela ){
+            tela.atualizar();
+        }
+    }
+    
+    public void reiniciarFaseAtual(){
+        encerrarFase();
+        jogador.setQuantidadeBombasSimultâneas( 1 );
+        jogador.setRaioDeExplosão( 2 );
+        
+        java.awt.Window janelaAtual = SwingUtilities.getWindowAncestor(this);
+        
+        TelaJogo novaTela = new TelaJogo();
+        novaTela.setResizable( false );
+        novaTela.setLocationRelativeTo( null );
+        novaTela.setVisible( true );
+        
+        janelaAtual.dispose();
     }
     
     public static void main(String[] args) {

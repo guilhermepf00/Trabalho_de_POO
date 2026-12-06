@@ -9,6 +9,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import jogo.GerenciarArquivos;
 import jogo.SessaoJogo;
 import model.Principal;
 
@@ -21,48 +22,12 @@ public class TelaJogar extends javax.swing.JFrame {
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaJogar.class.getName());
     private TelaMenu menu;
 
-    
-    public static void carregarGame() {
-    TelaSaida.inicio = null;
-
-    if (!Files.exists(Paths.get("saves.txt"))) {
-        return;
-    }
-
-    try (BufferedReader reader = new BufferedReader(new FileReader("saves.txt"))) {
-        String linha;
-        while ((linha = reader.readLine()) != null) {
-            String[] partes = linha.split(";");
-            if (partes.length == 2) {
-                String nome = partes[0];
-                int vida = Integer.parseInt(partes[1]);
-
-                Principal p = new Principal();
-                p.setNome(nome);
-                p.setVida(vida);
-
-                TelaSaida.No novo = new TelaSaida.No(p);
-                novo.prox = TelaSaida.inicio;
-                TelaSaida.inicio = novo;
-            }
-        }
-    } catch (IOException e) {
-        System.err.println("Erro ao carregar arquivo: " + e.getMessage());
-    } catch (NumberFormatException e) {
-        System.err.println("Vida inválida no arquivo: " + e.getMessage());
-    }
-}
-
-public static TelaSaida.No getInicio() {
-    return TelaSaida.inicio;
-}
-
 
     
     /**
      * Creates new form TelaJogar
      */
-    public TelaJogar(TelaMenu menu) {
+    public TelaJogar( TelaMenu menu ) {
         initComponents();
         setLocationRelativeTo(null);
         this.menu = menu;
@@ -154,11 +119,20 @@ public static TelaSaida.No getInicio() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-      
-         //carrega save 
-         carregarGame();
-    
-  
+        Principal salvo = GerenciarArquivos.carregarJogo();
+        if( salvo != null ){
+            jogo.SessaoJogo.getInstance().setJogadorAtual( salvo );
+            
+            dispose();
+            menu.dispose();
+            TelaJogo jogoJanela = new TelaJogo( );
+            jogoJanela.setResizable(false);
+            jogoJanela.setLocationRelativeTo(null);
+            jogoJanela.setVisible(true);
+        }
+        else{
+            System.out.println("Não há nenhum jogo salvo");
+        }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed

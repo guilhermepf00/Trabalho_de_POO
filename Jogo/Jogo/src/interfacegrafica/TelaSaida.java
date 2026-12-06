@@ -3,9 +3,8 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package interfacegrafica;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
+import jogo.GerenciarArquivos;
+import jogo.SessaoJogo;
 import model.Principal;
 
 /**
@@ -13,50 +12,7 @@ import model.Principal;
  * @author Administrator
  */
 public class TelaSaida extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(TelaSaida.class.getName());
-
-        // cria um No para salvar o jogo
-       private Principal jogador;
-       public static No inicio;
-      
-       
-       public static class No {
-        public Principal jogador;
-        public No prox;
-
-       public No(Principal jogador) {
-        this.jogador = jogador;
-    }
-    }
-       // salva o jogo com nome e vida do personagem 
-       public void salvar(String nome, int vida) {
-        if (jogador == null) {
-            return;
-    }
-
-        String nomeSave = jogador.getNome();
-        int vidaSave  = jogador.getVida();
-
-        No novo = new No(jogador);
-        novo.prox = inicio;
-        inicio = novo;
-        // chama para salvar no file
-        salvarGame();
-    }    
-       
-       // salva o jogo em um filecomo
-       public void salvarGame(){
-           try (PrintWriter writer = new PrintWriter(new FileWriter("saves.txt"))) {
-               No atual = inicio;
-               while ( atual != null ){
-               writer.println(atual.jogador.getNome() + ";" + atual.jogador.getVida());
-               atual = atual.prox;
-           }
-               } catch (IOException e) {
-            logger.severe("Erro ao salvar arquivo: " + e.getMessage());
-       }
-       }
+    private Principal jogador = SessaoJogo.getInstance().getJogadorAtual();
 
        
     /**
@@ -122,33 +78,19 @@ public class TelaSaida extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-       
-        salvar(jogador.getNome(), jogador.getVida());
-   
+        if( jogador == null ){
+            System.out.println("Você não tem nenhum personagem ativo no momento, crie um novo jogo");
+            return;
+        }
+        GerenciarArquivos.salvarJogo( jogador );
+        this.dispose();
+        System.exit(0); 
     }//GEN-LAST:event_jButton1ActionPerformed
 
     /**
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-
-        /* Create and display the form */
         java.awt.EventQueue.invokeLater(() -> new TelaSaida().setVisible(true));
     }
 

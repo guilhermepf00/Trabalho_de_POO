@@ -117,6 +117,8 @@ public class TelaMenu extends javax.swing.JFrame {
 
     private void btnIniciar1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciar1ActionPerformed
         // RANKING
+        TelaRanking novaTela = new TelaRanking();
+        novaTela.setVisible( true );
     }//GEN-LAST:event_btnIniciar1ActionPerformed
 
     private void btnIniciar2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIniciar2ActionPerformed

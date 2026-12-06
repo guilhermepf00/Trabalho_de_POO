@@ -1,12 +1,13 @@
 package model;
 
 import java.util.Random;
+import jogo.SessaoJogo;
 
 public class Caixas implements Idestrutivel{
     private String powerUp;
-    private Principal jogador;
+    private Principal jogador = SessaoJogo.getInstance().getJogadorAtual();;
     
-    public Caixas(Principal j){
+    public Caixas(){
         int temp;
         Random r = new Random();
         temp = r.nextInt(10);
@@ -16,7 +17,6 @@ public class Caixas implements Idestrutivel{
             case 2 -> powerUp = "BS";
             default -> powerUp = null;
         }
-        this.jogador = j;
     }
     
     public String getPowerUp() {
@@ -32,7 +32,7 @@ public class Caixas implements Idestrutivel{
             case "VIDA" -> jogador.setVida( jogador.getVida() + 1);
             case "RAIO" -> jogador.setRaioDeExplosão( jogador.getRaioDeExplosão() + 1 );
             case "BS" -> jogador.setQuantidadeBombasSimultâneas( jogador.getQuantidadeBombasSimultâneas() + 1 );
-            case "SAIDA" -> throw new IllegalArgumentException("Deu pau, espera um pouco");
+            case "SAIDA" -> { /*n deu pra fazer aqui*/ }
         }
     }
     
