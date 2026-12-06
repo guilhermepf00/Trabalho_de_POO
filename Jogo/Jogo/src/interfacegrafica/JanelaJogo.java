@@ -63,6 +63,8 @@ public class JanelaJogo extends JPanel{
     private int dicasRestantes = 3;
     
     Set <String> dicasAtivas = new LinkedHashSet<>();
+    
+    Map <String, Bomba> armadilhas = new LinkedHashMap<>();
         
     public int getJogadorLinha(){
         return jogadorLinha;
@@ -289,6 +291,14 @@ public class JanelaJogo extends JPanel{
         if (novaLinha < 0 || novaLinha >= LINHAS || novaColuna < 0 || novaColuna >= COLUNAS) {
             return;
         }
+        String chaveDestino = novaLinha + "|" + novaColuna;
+        if( bomba.containsKey( chaveDestino ) ){
+            return;
+        }
+        if (armadilhas.containsKey( chaveDestino ) ) {
+            detonarArmadilha(novaLinha, novaColuna);
+            return;
+        }
         if (mapa[novaLinha][novaColuna] == 1 || mapa[novaLinha][novaColuna] == 2) {
             return;
         }
@@ -334,17 +344,33 @@ public class JanelaJogo extends JPanel{
         });
     }
 
-    public void pararExplosao(int linha, int coluna) {
+    public void sabotarBomba(int linha, int coluna) {
         if( inimigoS != null ){
-            String senha = linha + "/" + coluna;
+            String senha = linha + "|" + coluna;
             Timer t = timersBomba.get(senha);
-            System.out.println("PASSOU -> senha=" + senha + " | t=" + t + " | mapaTimers=" + timersBomba.keySet());
             if (t != null) {
+                Bomba b = bomba.get( senha );
+                if( b == null )
+                    return;
+                
+                long decorrido = System.currentTimeMillis() - b.getTempoCriaçao();
+                
                 t.stop();
                 timersBomba.remove(senha);
+                
                 if (bombaLinha == linha && bombaColuna == coluna) {
                     bombaLinha = -1;
                     bombaColuna = -1;
+                }
+                
+                if( decorrido <= 2500 ){
+                    Random r = new Random();
+                    bomba.remove( senha );
+                    int obstaculo = r.nextInt( 2 ) + 1;
+                    b.setTrap( true );
+                    b.setCamuflagem( obstaculo );
+                    mapa[ linha ][ coluna ] = obstaculo;
+                    armadilhas.put(linha + "|" + coluna, b);
                 }
                 repaint();
             }
@@ -355,7 +381,7 @@ public class JanelaJogo extends JPanel{
         if (pausado) {
             return;
         }
-        String senha = jogadorLinha + "/" + jogadorColuna;
+        String senha = jogadorLinha + "|" + jogadorColuna;
         
         if (bomba.containsKey(senha)) {
             return;
@@ -370,17 +396,6 @@ public class JanelaJogo extends JPanel{
         bombaColuna = jogadorColuna;
         bomba.put(senha,novaBomba);
         repaint();
-        
-        if( inimigoS != null ){
-        System.out.println("PLANTOU -> senha=" + senha + " | timersBomba=" + timersBomba.keySet());
-        
-        //pega a distancia do inimigo em relação a bomba 
-        int distanciaBombaY = Math.abs( inimigoS.getY() - novaBomba.getLinha() );
-        int distanciaBombaX = Math.abs( inimigoS.getX() - novaBomba.getColuna() );
-         
-        //desarma a bomba 
-        if ( distanciaBombaY >= 2 || distanciaBombaX >= 2 ){}
-        }
 
         Timer explosão = new Timer(5000, e ->{
             timersBomba.remove(senha);
@@ -395,6 +410,10 @@ public class JanelaJogo extends JPanel{
                     jogador.somarPontos( 20 );
                     atualizarTela();
                     droparPowerUp( l , j );
+                    break;
+                }
+                if (armadilhas.containsKey(l + "|" + j)) {
+                    detonarArmadilha(l, j);
                     break;
                 }
                 if ( mapa[l][j] == 1 )
@@ -413,6 +432,10 @@ public class JanelaJogo extends JPanel{
                     droparPowerUp( l , j );
                     break;
                 }
+                if (armadilhas.containsKey(l + "|" + j)) {
+                    detonarArmadilha(l, j);
+                    break;
+                }
                 if ( mapa[l][j] == 1 )
                     break;
                 else {
@@ -429,6 +452,10 @@ public class JanelaJogo extends JPanel{
                     droparPowerUp( i , c );
                     break;
                 }
+                if (armadilhas.containsKey(i + "|" + c)) {
+                    detonarArmadilha(i, c);
+                    break;
+                }
                 if ( mapa[i][c] == 1 )
                     break;
                 else {
@@ -443,6 +470,10 @@ public class JanelaJogo extends JPanel{
                     jogador.somarPontos( 20 );
                     atualizarTela();
                     droparPowerUp( i , c );
+                    break;
+                }
+                if (armadilhas.containsKey(i + "|" + c)) {
+                    detonarArmadilha(i, c);
                     break;
                 }
                 if ( mapa[i][c] == 1 )
@@ -528,6 +559,9 @@ public class JanelaJogo extends JPanel{
         if (linha < 0 || linha >= LINHAS || coluna < 0 || coluna >= COLUNAS){
             return false;
         }
+        if (bomba.containsKey(linha + "|" + coluna)) {
+        return false;
+        }
         return mapa[linha][coluna] != 1 && mapa[linha][coluna] != 2;
     }
     
@@ -598,6 +632,8 @@ public class JanelaJogo extends JPanel{
             }
         }
         inimigosArray.clear();
+        
+        armadilhas.clear();
     }
     
     public void avançarFase() {
@@ -704,6 +740,139 @@ public class JanelaJogo extends JPanel{
         novaTela.setVisible( true );
         
         janelaAtual.dispose();
+    }
+    
+    public void detonarArmadilha( int linha, int coluna ){
+        String chave = linha + "|" + coluna;
+        Bomba armadilha = armadilhas.remove( chave );
+        if ( armadilha == null ) {
+            return;
+        }
+        mapa[ linha ][ coluna ] = 5;
+        int l = linha, c =  coluna;  
+        
+        int esquerda = coluna - 2;
+            for ( int j = c - 1 ; j >= esquerda; j-- ){
+                if( mapa[l][j] == 2 ){
+                    mapa[l][j] = 5;
+                    atualizarTela();
+                    droparPowerUp( l , j );
+                    break;
+                }
+                if (armadilhas.containsKey(l + "|" + j)) {
+                    detonarArmadilha(l, j);
+                    break;
+                }
+                if ( mapa[l][j] == 1 )
+                    break;
+                else {
+                        mapa[l][j] = 5;
+                }
+            }
+
+            int direita = coluna + 2;
+            for ( int j = c + 1 ; j <= direita; j++ ){
+                if( mapa[l][j] == 2 ){
+                    mapa[l][j] = 5;
+                    atualizarTela();
+                    droparPowerUp( l , j );
+                    break;
+                }
+                if (armadilhas.containsKey(l + "|" + j)) {
+                    detonarArmadilha(l, j);
+                    break;
+                }
+                if ( mapa[l][j] == 1 )
+                    break;
+                else {
+                        mapa[l][j] = 5;
+                }
+            }
+
+            int cima = linha - 2;
+            for ( int i = l - 1 ; i >= cima; i-- ){
+                if( mapa[i][c] == 2 ){
+                    mapa[i][c] = 5;
+                    atualizarTela();
+                    droparPowerUp( i , c );
+                    break;
+                }
+                if (armadilhas.containsKey(i + "|" + c)) {
+                    detonarArmadilha(i, c);
+                    break;
+                }
+                if ( mapa[i][c] == 1 )
+                    break;
+                else {
+                        mapa[i][c] = 5;
+                }
+            }
+
+            int baixo = linha + 2;
+            for ( int i = l + 1 ; i <= baixo; i++ ){
+                if( mapa[i][c] == 2 ){
+                    mapa[i][c] = 5;
+
+                    atualizarTela();
+                    droparPowerUp( i , c );
+                    break;
+                }
+                if (armadilhas.containsKey(i + "|" + c)) {
+                    detonarArmadilha(i, c);
+                    break;
+                }
+                if ( mapa[i][c] == 1 )
+                    break;
+                else {
+                        mapa[i][c] = 5;
+                }
+            }
+        for( int i = inimigosArray.size() - 1; i >= 0; i-- ){
+            Inimigo inimigo = inimigosArray.get(i);
+                
+            if( mapa[inimigo.getY()][inimigo.getX()] == 5){
+                Personagem p = (Personagem) inimigo;
+                p.setVida( p.getVida() - 1 );
+                if( p.getVida() == 0){
+                    inimigo.pararMovimento();
+                    inimigosArray.remove(i);
+                    jogador.somarPontos( 100 );
+                    atualizarTela();
+                }
+            }
+                    
+        }
+            
+            
+        if (mapa[jogadorLinha][jogadorColuna] == 5 || (jogadorLinha == linha && jogadorColuna == coluna)) {
+            tratarDano();
+        }
+        
+        repaint();
+        
+        Timer fogoTimer = new Timer(1500, f ->{
+                for (int i = 0; i < LINHAS; i++){
+                    for (int j = 0; j < COLUNAS; j++){
+                        if (mapa[i][j] == 5){
+                            String s = i + "|" + j;
+                            if( PowerUps.containsKey(s) ){
+                                mapa[i][j] = switch ( PowerUps.get(s).getPowerUp() ){
+                                    case "VIDA" -> 10;
+                                    case "RAIO" -> 11;
+                                    case "BS" -> 12;
+                                    case "SAIDA" -> 100;
+                                    default -> 0;
+                                };
+                            }else{
+                                mapa[i][j] = 0;
+                            }
+                        } 
+                    }
+                }
+                repaint();
+            });
+            fogoTimer.setRepeats(false);
+            fogoTimer.start();
     }
     
     public static void main(String[] args) {

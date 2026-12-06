@@ -37,11 +37,10 @@ public class Sabotador extends Personagem implements Inimigo {
         
         while(!moveu && tentativas < 50){
             tentativas++;
-            boolean qualC = gerador.nextBoolean();
+            boolean qualC;
             int direcaoX = 0;
             int direcaoY = 0;
             
-            int perseguindoBomba = 0;
             int inimigoX = this.x;
             int inimigoY = this.y;
             
@@ -52,32 +51,38 @@ public class Sabotador extends Personagem implements Inimigo {
             int distanciaX = Math.abs( inimigoX - BombaX );
             int distanciaTotal = distanciaX + distanciaY;
             
-            if ( BombaY >= 0 && BombaX >= 0 && distanciaTotal >= 1 && distanciaTotal <= 8 ){
-                perseguindoBomba = 1;
-                
-                if ( distanciaX >= distanciaY && distanciaX > 0 ){
+            boolean perseguindoBomba = ( BombaY >= 0 && BombaX >= 0 && distanciaTotal >= 1 && distanciaTotal <= 8 );
+
+            if (perseguindoBomba) {
+                boolean tentarXPrimeiro = ( tentativas % 2 == 1 ) ? ( distanciaX >= distanciaY ) : ( distanciaY >= distanciaX );
+
+                if ( tentarXPrimeiro && distanciaX > 0 ) {
                     direcaoX = ( inimigoX < BombaX ) ? 1 : -1;
-                } else if ( distanciaY > 0 ){
+                } else if ( distanciaY > 0 ) {
                     direcaoY = ( inimigoY < BombaY ) ? 1 : -1;
+                } else if ( distanciaX > 0 ) {
+                    direcaoX = ( inimigoX < BombaX ) ? 1 : -1;
                 }
-            }
-            
-            if ( perseguindoBomba == 0){
-                if (qualC == true) { 
+            } else {
+                qualC = gerador.nextBoolean();
+                if ( qualC ) {
                     direcaoX = gerador.nextBoolean() ? 1 : -1;
                 } else {
                     direcaoY = gerador.nextBoolean() ? 1 : -1;
                 }
             }
             
-            novaColuna = x + (velocidade * direcaoX);
-            novaLinha = y + (velocidade * direcaoY);
+            novaColuna = this.x + (velocidade * direcaoX);
+            novaLinha = this.y + (velocidade * direcaoY);
             
             if (janela.podeAndar(novaLinha, novaColuna)){
                 this.x = novaColuna;
                 this.y = novaLinha;
                 moveu = true;
-                janela.pararExplosao(this.y, this.x);
+                janela.sabotarBomba(this.y + 1, this.x);
+                janela.sabotarBomba(this.y - 1, this.x);
+                janela.sabotarBomba(this.y, this.x + 1);
+                janela.sabotarBomba(this.y, this.x - 1);
             }
         }
     }

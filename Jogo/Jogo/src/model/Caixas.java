@@ -3,7 +3,7 @@ package model;
 import java.util.Random;
 import jogo.SessaoJogo;
 
-public class Caixas implements Idestrutivel{
+public class Caixas {
     private String powerUp;
     private Principal jogador = SessaoJogo.getInstance().getJogadorAtual();;
     
@@ -34,11 +34,6 @@ public class Caixas implements Idestrutivel{
             case "BS" -> jogador.setQuantidadeBombasSimultâneas( jogador.getQuantidadeBombasSimultâneas() + 1 );
             case "SAIDA" -> { /*n deu pra fazer aqui*/ }
         }
-    }
-    
-    @Override
-    public void destruido() {
-        throw new UnsupportedOperationException("Not supported yet.");
     }
     
 }
