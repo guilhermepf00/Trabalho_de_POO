@@ -58,9 +58,9 @@ public class Rastreador extends Personagem implements Inimigo {
             int distanciaX = Math.abs( inimigoX - personagemX );
             
             if ( inimigoX == personagemX && distanciaY <= 5 && distanciaY > 0 ){
-                
-                velocidade = 2;
+    
                 perseguindo = 1;
+                
                 
                 if ( inimigoY < personagemY ){
                     direcaoY = 1;
@@ -70,10 +70,9 @@ public class Rastreador extends Personagem implements Inimigo {
                     direcaoY = -1;
                 }
             }
+    
                 if ( inimigoY == personagemY && distanciaX <= 5 && distanciaX > 0 ){
-                    
-                    velocidade = 2;
-                    
+    
                     perseguindo = 1;
 
                   if ( inimigoX < personagemX ){

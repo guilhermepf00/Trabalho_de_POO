@@ -365,6 +365,9 @@ public class JanelaJogo extends JPanel{
             }
             repaint();
         }
+        Principal principal = new Principal();
+        int quantidade = principal.getQuantidadeBombasSimultâneas();
+      principal.setQuantidadeBombasSimultâneas( quantidade + 1);
     }
     
     public void plantarBomba(){
