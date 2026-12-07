@@ -2,29 +2,32 @@ package model;
 
 import java.util.Random;
 import interfacegrafica.JanelaJogo;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
-public class Sabotador extends Personagem implements Inimigo {
+public class Sabotador extends Personagem implements Inimigo, Runnable {
     private int x;
     private int y;
-    private int velocidade = 1;
     private int larguraMapa = 19;
     private int alturaMapa = 19;
     private Random gerador = new Random();
-    private Timer timerMovimento;
-    
     private JanelaJogo janela;
+    private Thread tMovimento;
+    private volatile boolean ativo = true;
+    private volatile boolean pausado = false;
+    private final int tempoMovimento = 1000;
     
     public Sabotador ( int x, int y, JanelaJogo aThis) {
         super ( 1 );
         this.x = x;
         this.y = y;
         this.janela = aThis;
-        timerMovimento = new Timer(1000, e -> {
-            movimento();
-            janela.repaint();
-        });
-        timerMovimento.start();
+        iniciarThread();
+    }
+    
+    public void iniciarThread(){
+        this.tMovimento  = new Thread( this , "Comum" );
+        tMovimento.start();
     }
     
     @Override
@@ -72,8 +75,8 @@ public class Sabotador extends Personagem implements Inimigo {
                 }
             }
             
-            novaColuna = this.x + (velocidade * direcaoX);
-            novaLinha = this.y + (velocidade * direcaoY);
+            novaColuna = this.x + direcaoX;
+            novaLinha = this.y + direcaoY;
             
             if (janela.podeAndar(novaLinha, novaColuna)){
                 this.x = novaColuna;
@@ -99,12 +102,38 @@ public class Sabotador extends Personagem implements Inimigo {
     
     @Override
     public void pararMovimento(){
-        timerMovimento.stop();
+        ativo = false;
+        pausado = true;
+        tMovimento.interrupt();
     }
     
+    @Override
     public void retomarMovimento() {
-        if (timerMovimento != null && getVida() > 0) {
-            timerMovimento.start();
+        pausado = false;
+    }
+    
+    public void run(){
+        
+        while( ativo == true && getVida() > 0 ){
+            try{
+                Thread.sleep( tempoMovimento );
+            }catch( InterruptedException e ){
+                Thread.currentThread().interrupt();
+                break;
+            }
+            
+            if( ativo == false || getVida() <= 0 )
+                break;
+            SwingUtilities.invokeLater(() -> {
+                if ( ativo == true && pausado == false && getVida() > 0) {
+                    movimento();
+                    janela.repaint();
+                }
+            });
         }
+    }
+    
+    public void pausar(){
+        this.pausado = !this.pausado;
     }
 }

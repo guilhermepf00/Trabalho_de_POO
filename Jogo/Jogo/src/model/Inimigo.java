@@ -8,5 +8,7 @@ public interface Inimigo {
     // x e y são os pontos horizontais e vertu=icais dos pixel para movimento dos inimigos 
     int getX();
     int getY();
+
+    public void pausar();
      
 }

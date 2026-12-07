@@ -31,6 +31,10 @@ public class GerenciarArquivos {
     public static void salvarJogo( Principal jogador ){
         if( jogador == null )
             throw new IllegalArgumentException("Algo deu errado");
+        if( jogador.getVida() <= 0 ){
+            System.out.println("Não é possível salver com o jogador morto");
+            return;
+        }
         jogador.setQuantidadeBombasSimultâneas( 1 );
         jogador.setRaioDeExplosão( 2 );
         try{
