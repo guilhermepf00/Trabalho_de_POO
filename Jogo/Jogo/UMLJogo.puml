@@ -1,0 +1,189 @@
+@startuml
+abstract class model.Personagem
+annotation java.lang.Override
+annotation java.lang.SuppressWarnings
+class LimiteDeBombasAtingido
+class MovimentoInvalido
+class interfacegrafica.JanelaJogo
+class interfacegrafica.Sprites
+class interfacegrafica.TelaJogar
+class interfacegrafica.TelaJogo
+class interfacegrafica.TelaMenu
+class interfacegrafica.TelaRanking
+class interfacegrafica.TelaSaida
+class interfacegrafica.TelaSair
+class java.awt.Color
+class java.awt.Dimension
+class java.awt.Font
+class java.awt.Graphics
+class java.awt.Graphics2D
+class java.awt.Image
+class java.awt.event.ActionEvent
+class java.awt.image.BufferedImage
+class java.io.BufferedInputStream
+class java.io.BufferedOutputStream
+class java.io.BufferedReader
+class java.io.File
+class java.io.FileNotFoundException
+class java.io.FileReader
+class java.io.IOException
+class java.io.ObjectInputStream
+class java.io.ObjectOutputStream
+class java.lang.Exception
+class java.lang.Integer
+class java.nio.charset.StandardCharsets
+class java.nio.file.Files
+class java.nio.file.Path
+class java.nio.file.Paths
+class java.nio.file.StandardOpenOption
+class java.util.ArrayList
+class java.util.Comparator
+class java.util.HashSet
+class java.util.LinkedHashMap
+class java.util.LinkedHashSet
+class java.util.List
+class java.util.Map
+class java.util.Random
+class java.util.Scanner
+class java.util.Set
+class javax.imageio.ImageIO
+class javax.swing.AbstractAction
+class javax.swing.JComponent
+class javax.swing.JFrame
+class javax.swing.JPanel
+class javax.swing.KeyStroke
+class javax.swing.SwingUtilities
+class javax.swing.Timer
+class jogo.GerenciarArquivos
+class jogo.Jogo
+class jogo.SessaoJogo
+class model.Bomba
+class model.Caixas
+class model.Comum
+class model.Principal
+class model.Rastreador
+class model.Sabotador
+interface java.io.Serializable
+interface java.lang.Runnable
+interface model.Inimigo
+model.Personagem --|> java.io.Serializable
+LimiteDeBombasAtingido --|> java.lang.Exception
+MovimentoInvalido --|> java.lang.Exception
+interfacegrafica.JanelaJogo ..> model.Personagem
+interfacegrafica.JanelaJogo ..> java.lang.Override
+interfacegrafica.JanelaJogo ..> interfacegrafica.Sprites
+interfacegrafica.JanelaJogo ..> java.awt.Color
+interfacegrafica.JanelaJogo ..> java.awt.Dimension
+interfacegrafica.JanelaJogo ..> java.awt.Font
+interfacegrafica.JanelaJogo ..> java.awt.Graphics
+interfacegrafica.JanelaJogo ..> java.awt.Graphics2D
+interfacegrafica.JanelaJogo ..> java.awt.Image
+interfacegrafica.JanelaJogo ..> java.awt.event.ActionEvent
+interfacegrafica.JanelaJogo ..> java.io.File
+interfacegrafica.JanelaJogo ..> java.io.FileNotFoundException
+interfacegrafica.JanelaJogo ..> java.util.ArrayList
+interfacegrafica.JanelaJogo ..> java.util.HashSet
+interfacegrafica.JanelaJogo ..> java.util.LinkedHashMap
+interfacegrafica.JanelaJogo ..> java.util.LinkedHashSet
+interfacegrafica.JanelaJogo ..> java.util.Map
+interfacegrafica.JanelaJogo ..> java.util.Random
+interfacegrafica.JanelaJogo ..> java.util.Scanner
+interfacegrafica.JanelaJogo ..> java.util.Set
+interfacegrafica.JanelaJogo ..> javax.swing.AbstractAction
+interfacegrafica.JanelaJogo ..> javax.swing.JComponent
+interfacegrafica.JanelaJogo --|> javax.swing.JPanel
+interfacegrafica.JanelaJogo ..> javax.swing.KeyStroke
+interfacegrafica.JanelaJogo ..> jogo.GerenciarArquivos
+interfacegrafica.JanelaJogo ..> jogo.SessaoJogo
+interfacegrafica.JanelaJogo ..> model.Bomba
+interfacegrafica.JanelaJogo ..> model.Caixas
+interfacegrafica.JanelaJogo ..> model.Comum
+interfacegrafica.JanelaJogo ..> model.Principal
+interfacegrafica.JanelaJogo ..> model.Rastreador
+interfacegrafica.JanelaJogo ..> model.Sabotador
+interfacegrafica.JanelaJogo ..> model.Inimigo
+interfacegrafica.Sprites ..> java.awt.image.BufferedImage
+interfacegrafica.Sprites ..> java.io.File
+interfacegrafica.Sprites ..> java.io.IOException
+interfacegrafica.Sprites ..> javax.imageio.ImageIO
+interfacegrafica.TelaJogar ..> java.lang.SuppressWarnings
+interfacegrafica.TelaJogar ..> java.io.BufferedReader
+interfacegrafica.TelaJogar ..> java.io.FileReader
+interfacegrafica.TelaJogar ..> java.io.IOException
+interfacegrafica.TelaJogar ..> java.nio.file.Files
+interfacegrafica.TelaJogar ..> java.nio.file.Paths
+interfacegrafica.TelaJogar --|> javax.swing.JFrame
+interfacegrafica.TelaJogar ..> jogo.GerenciarArquivos
+interfacegrafica.TelaJogar ..> jogo.SessaoJogo
+interfacegrafica.TelaJogar ..> model.Principal
+interfacegrafica.TelaJogo ..> java.lang.SuppressWarnings
+interfacegrafica.TelaJogo --|> javax.swing.JFrame
+interfacegrafica.TelaJogo ..> jogo.SessaoJogo
+interfacegrafica.TelaJogo ..> model.Principal
+interfacegrafica.TelaMenu ..> java.lang.Override
+interfacegrafica.TelaMenu ..> java.lang.SuppressWarnings
+interfacegrafica.TelaMenu --|> javax.swing.JFrame
+interfacegrafica.TelaRanking ..> java.lang.SuppressWarnings
+interfacegrafica.TelaRanking --|> javax.swing.JFrame
+interfacegrafica.TelaRanking ..> jogo.GerenciarArquivos
+interfacegrafica.TelaSaida ..> java.lang.SuppressWarnings
+interfacegrafica.TelaSaida --|> javax.swing.JFrame
+interfacegrafica.TelaSaida ..> jogo.GerenciarArquivos
+interfacegrafica.TelaSaida ..> jogo.SessaoJogo
+interfacegrafica.TelaSaida ..> model.Principal
+interfacegrafica.TelaSair ..> java.lang.SuppressWarnings
+interfacegrafica.TelaSair --|> javax.swing.JFrame
+interfacegrafica.TelaSair ..> jogo.SessaoJogo
+interfacegrafica.TelaSair ..> model.Principal
+jogo.GerenciarArquivos ..> java.io.BufferedInputStream
+jogo.GerenciarArquivos ..> java.io.BufferedOutputStream
+jogo.GerenciarArquivos ..> java.io.File
+jogo.GerenciarArquivos ..> java.io.IOException
+jogo.GerenciarArquivos ..> java.io.ObjectInputStream
+jogo.GerenciarArquivos ..> java.io.ObjectOutputStream
+jogo.GerenciarArquivos ..> java.lang.Integer
+jogo.GerenciarArquivos ..> java.nio.charset.StandardCharsets
+jogo.GerenciarArquivos ..> java.nio.file.Files
+jogo.GerenciarArquivos ..> java.nio.file.Path
+jogo.GerenciarArquivos ..> java.nio.file.Paths
+jogo.GerenciarArquivos ..> java.nio.file.StandardOpenOption
+jogo.GerenciarArquivos ..> java.util.ArrayList
+jogo.GerenciarArquivos ..> java.util.Comparator
+jogo.GerenciarArquivos ..> java.util.List
+jogo.GerenciarArquivos ..> model.Principal
+jogo.Jogo ..> interfacegrafica.TelaMenu
+jogo.Jogo ..> javax.swing.SwingUtilities
+jogo.SessaoJogo ..> model.Principal
+model.Bomba ..> java.lang.Override
+model.Bomba ..> javax.swing.SwingUtilities
+model.Bomba ..> javax.swing.Timer
+model.Bomba --|> java.lang.Runnable
+model.Caixas ..> java.util.Random
+model.Caixas ..> jogo.SessaoJogo
+model.Comum --|> model.Personagem
+model.Comum ..> java.lang.Override
+model.Comum ..> interfacegrafica.JanelaJogo
+model.Comum ..> java.util.Random
+model.Comum ..> javax.swing.SwingUtilities
+model.Comum ..> javax.swing.Timer
+model.Comum --|> java.lang.Runnable
+model.Comum --|> model.Inimigo
+model.Principal --|> model.Personagem
+model.Principal --|> java.io.Serializable
+model.Rastreador --|> model.Personagem
+model.Rastreador ..> java.lang.Override
+model.Rastreador ..> interfacegrafica.JanelaJogo
+model.Rastreador ..> java.util.Random
+model.Rastreador ..> javax.swing.SwingUtilities
+model.Rastreador ..> javax.swing.Timer
+model.Rastreador --|> java.lang.Runnable
+model.Rastreador --|> model.Inimigo
+model.Sabotador --|> model.Personagem
+model.Sabotador ..> java.lang.Override
+model.Sabotador ..> interfacegrafica.JanelaJogo
+model.Sabotador ..> java.util.Random
+model.Sabotador ..> javax.swing.SwingUtilities
+model.Sabotador ..> javax.swing.Timer
+model.Sabotador --|> java.lang.Runnable
+model.Sabotador --|> model.Inimigo
+@enduml
