@@ -19,9 +19,9 @@ public class Sprites {
     public static void carregarSprites(){
         try {
             spritePlayer = ImageIO.read(new File("src/Imagens/Player.png"));
-            spriteComum = ImageIO.read(new File("src/Imagens/Scully.png"));
-            spriteRastreador = ImageIO.read(new File("src/Imagens/Girl.png"));
-            spriteSabotador = ImageIO.read(new File("src/Imagens/Devil.png"));
+            spriteComum = ImageIO.read(new File("src/Imagens/Normal.png"));
+            spriteRastreador = ImageIO.read(new File("src/Imagens/Rastreador.png"));
+            spriteSabotador = ImageIO.read(new File("src/Imagens/Sabotador.png"));
             spriteVida = ImageIO.read(new File("src/Imagens/VIDA.png"));
             spriteRaio = ImageIO.read(new File("src/Imagens/RAIO.png"));
             spriteBS = ImageIO.read(new File("src/Imagens/BS.png"));
